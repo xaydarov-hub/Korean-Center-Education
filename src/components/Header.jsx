@@ -2,17 +2,17 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link as ScrollLink } from "react-scroll";
 
-const ADMIN_USER = "kc_admin";
-const ADMIN_PASS = "kc_admin77";
+const ADMIN_USER = "zaq2";
+const ADMIN_PASS = "2wsx";
 
 const translations = {
-  en: { nav: ["Home", "Courses", "Teachers", "Gallery", "Contact"], dark: "🌙", light: "☀️", admin: "Admin", adminLogin: "Admin Login", login: "Login", password: "Password", cancel: "Cancel", submit: "Login" },
-  uz: { nav: ["Bosh sahifa", "Kurslar", "O‘qituvchilar", "Galereya", "Aloqa"], dark: "🌙", light: "☀️", admin: "Admin", adminLogin: "Admin Kirish", login: "Login", password: "Parol", cancel: "Bekor qilish", submit: "Kirish" },
-  ru: { nav: ["Главная", "Курсы", "Учителя", "Галерея", "Контакты"], dark: "🌙", light: "☀️", admin: "Админ", adminLogin: "Вход для Админа", login: "Логин", password: "Пароль", cancel: "Отмена", submit: "Войти" },
-  kr: { nav: ["홈", "강좌", "교사", "갤러리", "문의"], dark: "🌙", light: "☀️", admin: "관리자", adminLogin: "관리자 로그인", login: "로그인", password: "비밀번호", cancel: "취소", submit: "로그인" },
+  en: { nav: ["Home", "Courses", "Teachers", "Gallery", "Contact", "About Us"], dark: "🌙", light: "☀️", admin: "Admin", adminLogin: "Admin Login", login: "Login", password: "Password", cancel: "Cancel", submit: "Login" },
+  uz: { nav: ["Bosh sahifa", "Kurslar", "O‘qituvchilar", "Galereya", "Aloqa", "Biz haqimizda"], dark: "🌙", light: "☀️", admin: "Admin", adminLogin: "Admin Kirish", login: "Login", password: "Parol", cancel: "Bekor qilish", submit: "Kirish" },
+  ru: { nav: ["Главная", "Курсы", "Учителя", "Галерея", "Контакты", "О нас"], dark: "🌙", light: "☀️", admin: "Админ", adminLogin: "Вход для Админа", login: "Логин", password: "Пароль", cancel: "Отмена", submit: "Войти" },
+  kr: { nav: ["홈", "강좌", "교사", "갤러리", "문의", "회사 소개"], dark: "🌙", light: "☀️", admin: "관리자", adminLogin: "관리자 로그인", login: "로그인", password: "비밀번호", cancel: "취소", submit: "로그인" },
 };
 
-const sectionIds = ["home", "courses", "teachers", "gallery", "contact"];
+const sectionIds = ["home", "courses", "teachers", "gallery", "contact", "about"];
 
 export default function Header({ darkMode, setDarkMode, setAdminLogged, lang }) {
   const [scrolled, setScrolled] = useState(false);
@@ -65,7 +65,7 @@ export default function Header({ darkMode, setDarkMode, setAdminLogged, lang }) 
         </ScrollLink>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-6 flex-nowrap">
           {navItems.map((item, i) => (
             <ScrollLink
               key={i}
@@ -137,9 +137,7 @@ export default function Header({ darkMode, setDarkMode, setAdminLogged, lang }) 
             className="bg-white dark:bg-slate-900 p-6 rounded-xl w-80 flex flex-col gap-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 header-font">
-              {translations[lang].adminLogin}
-            </h3>
+            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 header-font">{translations[lang].adminLogin}</h3>
             <form onSubmit={handleAdminLogin} className="flex flex-col gap-3">
               <input
                 type="text"

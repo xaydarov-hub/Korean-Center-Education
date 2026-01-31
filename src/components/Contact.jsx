@@ -80,8 +80,8 @@ export default function Contact({ lang = "uz" }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const botToken = "8395559021:AAFhyO0TCiNbh3FiE_EzUxa4t7L0iJPSKNg";
-    const chatId = "1604603972";
+    const botToken = "8470096894:AAGPR-J5wlZwuj9BlzKq-xKVZKh0j2EXZ1I";
+    const chatId = "7755428335";
     const text = `🚨 New message (From site):\n👤 Name: ${formData.name}\n🐞 Message: ${formData.message}`;
 
     try {

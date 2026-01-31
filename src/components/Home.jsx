@@ -4,43 +4,37 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const translations = {
-  en: {
-    title: "Korean Center",
-    quote: "Language is the most beautiful door to the human heart ✨",
-    button: "Get Started 🚀",
-  },
-  uz: {
-    title: "Korean Center",
-    quote: "Til — inson qalbiga ochiladigan eng go‘zal eshikdir ✨",
-    button: "Boshlash 🚀",
-  },
-  ru: {
-    title: "Korean Center",
-    quote: "Язык — это самый красивый ключ к человеческому сердцу ✨",
-    button: "Начать 🚀",
-  },
-  kr: {
-    title: "Korean Center",
-    quote: "언어는 인간의 마음에 열리는 가장 아름다운 문입니다 ✨",
-    button: "시작 🚀",
-  },
+  en: { title: "Korean Center", quote: "Language is the most beautiful door to the human heart ✨", button: "Get Started 🚀" },
+  uz: { title: "Korean Center", quote: "Til — inson qalbiga ochiladigan eng go‘zal eshikdir ✨", button: "Boshlash 🚀" },
+  ru: { title: "Korean Center", quote: "Язык — это самый красивый ключ к человеческому сердцу ✨", button: "Начать 🚀" },
+  kr: { title: "Korean Center", quote: "언어는 인간의 마음에 열리는 가장 아름다운 문입니다 ✨", button: "시작 🚀" },
 };
 
-export default function Home({ darkMode = false, lang = "en" }) {
+export default function Home({ darkMode = false, lang = "en", adminLogged = false }) {
   const canvasRef = useRef(null);
   const rafRef = useRef(null);
   const [index, setIndex] = useState(0);
   const navigate = useNavigate();
 
-  const images = ["/photo_1.png", "/photo_2.png", "/photo_3.png", "/photo_4.png"];
+  // --- Images from localStorage ---
+  const defaultImages = ["/photo_1.png", "/photo_2.png", "/photo_3.png", "/photo_4.png"];
+  const [images, setImages] = useState(() => {
+    const stored = localStorage.getItem("carouselImages");
+    return stored ? JSON.parse(stored) : defaultImages;
+  });
 
-  // Carousel
+  // Save to localStorage on change
+  useEffect(() => {
+    localStorage.setItem("carouselImages", JSON.stringify(images));
+  }, [images]);
+
+  // Carousel timer
   useEffect(() => {
     const t = setInterval(() => setIndex((p) => (p + 1) % images.length), 5000);
     return () => clearInterval(t);
-  }, []);
+  }, [images.length]);
 
-  // Stars in dark mode
+  // Dark mode stars
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!darkMode || !canvas) return;
@@ -89,29 +83,41 @@ export default function Home({ darkMode = false, lang = "en" }) {
     };
   }, [darkMode]);
 
-  // Navigate
-  const goRegister = (e) => {
-    e.preventDefault();
-    navigate("/register");
+  const goRegister = (e) => { e.preventDefault(); navigate("/register"); };
+
+  // --- Admin modal state ---
+  const [adminModal, setAdminModal] = useState(false);
+
+  // --- Remove image ---
+  const handleRemoveImage = (idx) => {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
+    if (index >= images.length - 1) setIndex(0);
+  };
+
+  // --- Add image from local device ---
+  const handleAddImage = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setImages((prev) => [...prev, ev.target.result]);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = null;
   };
 
   return (
     <section
       id="home"
       className={`relative w-full min-h-screen flex items-center justify-center overflow-hidden transition-colors duration-1000 ${
-        darkMode
-          ? "bg-black text-white"
-          : "bg-gradient-to-tr from-gray-100 via-gray-200 to-gray-300 text-gray-900 animate-gradient-move"
+        darkMode ? "bg-black text-white" : "bg-gradient-to-tr from-gray-100 via-gray-200 to-gray-300 text-gray-900 animate-gradient-move"
       }`}
     >
-      {/* Dark mode stars */}
-      {darkMode && (
-        <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full block" />
-      )}
+      {/* Stars */}
+      {darkMode && <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full block" />}
 
-      {/* Content */}
       <div className="relative z-10 container mx-auto px-6 py-20 grid md:grid-cols-2 gap-16 items-center">
-        {/* Left slider */}
+        {/* Carousel */}
         <div className="relative h-[420px] flex items-center justify-center perspective-1000">
           <AnimatePresence mode="wait">
             <motion.img
@@ -125,6 +131,16 @@ export default function Home({ darkMode = false, lang = "en" }) {
               transition={{ duration: 0.9, ease: "easeInOut" }}
             />
           </AnimatePresence>
+
+          {/* Admin Edit button */}
+          {adminLogged && (
+            <button
+              onClick={() => setAdminModal(true)}
+              className="absolute bottom-4 right-4 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+            >
+              Edit
+            </button>
+          )}
         </div>
 
         {/* Right text */}
@@ -159,20 +175,45 @@ export default function Home({ darkMode = false, lang = "en" }) {
         </div>
       </div>
 
+      {/* Admin Modal */}
+      {adminModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+          onClick={() => setAdminModal(false)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 p-6 rounded-xl w-[90%] max-w-3xl flex flex-col gap-4 shadow-lg overflow-y-auto max-h-[80vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4 text-slate-800 dark:text-slate-100">Carousel Images</h3>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {images.map((img, i) => (
+                <div key={i} className="relative group">
+                  <img src={img} alt={`img-${i}`} className="w-full h-32 object-cover rounded" />
+                  <button
+                    onClick={() => handleRemoveImage(i)}
+                    className="absolute top-1 right-1 bg-red-600 text-white rounded px-2 py-0.5 opacity-0 group-hover:opacity-100 transition"
+                  >
+                    X
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <label className="mt-4 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 cursor-pointer inline-block">
+              Add New Image
+              <input type="file" accept="image/*" onChange={handleAddImage} className="hidden" />
+            </label>
+          </div>
+        </div>
+      )}
+
       {/* Extra styles */}
       <style>{`
-        .perspective-1000 {
-          perspective: 1000px;
-        }
-        @keyframes gradientMove {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        .animate-gradient-move {
-          background-size: 200% 200%;
-          animation: gradientMove 8s ease infinite;
-        }
+        .perspective-1000 { perspective: 1000px; }
+        @keyframes gradientMove { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+        .animate-gradient-move { background-size: 200% 200%; animation: gradientMove 8s ease infinite; }
       `}</style>
     </section>
   );
